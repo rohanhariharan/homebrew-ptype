@@ -3,13 +3,11 @@ cask "ptype" do
 
   on_arm do
     sha256 "6e496a12a68c822ad6f18c2d407de790ae9c0796dc08f6e7632c8f4f3efa5ae0"
-    url "https://github.com/rohanhariharan/ptype/releases/download/v#{version}/ptype_#{version}_aarch64.dmg",
-        verified: "github.com/rohanhariharan/ptype/"
+    url "https://github.com/rohanhariharan/ptype/releases/download/v#{version}/ptype_#{version}_aarch64.dmg"
   end
   on_intel do
     sha256 "5556b8f12b9347a4d668654d01f381c0099ed65dc8e68ca9b7e591985e383cba"
-    url "https://github.com/rohanhariharan/ptype/releases/download/v#{version}/ptype_#{version}_x64.dmg",
-        verified: "github.com/rohanhariharan/ptype/"
+    url "https://github.com/rohanhariharan/ptype/releases/download/v#{version}/ptype_#{version}_x64.dmg"
   end
 
   name "ptype"
@@ -23,13 +21,15 @@ cask "ptype" do
 
   app "ptype.app"
 
-  # ptype isn't notarized yet. Strip the quarantine flag and ad-hoc sign the
-  # bundle so it launches with no "unidentified developer" / "damaged" dialog.
-  postflight do
-    system_command "/usr/bin/xattr",
-                   args: ["-dr", "com.apple.quarantine", "#{appdir}/ptype.app"]
-    system_command "/usr/bin/codesign",
-                   args: ["--force", "--deep", "--sign", "-", "#{appdir}/ptype.app"]
+  # ptype isn't notarized yet. Clear the quarantine flag and ad-hoc sign the
+  # bundle so it opens with no "unidentified developer" / "damaged" dialog.
+  postflight_steps do
+    run "/usr/bin/xattr",
+        args:         ["-dr", "com.apple.quarantine", "{{appdir}}/ptype.app"],
+        must_succeed: false
+    run "/usr/bin/codesign",
+        args:         ["--force", "--deep", "--sign", "-", "{{appdir}}/ptype.app"],
+        must_succeed: false
   end
 
   caveats <<~EOS
